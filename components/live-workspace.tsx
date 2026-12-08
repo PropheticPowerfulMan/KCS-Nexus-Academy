@@ -156,9 +156,11 @@ function Install({ lang }: { lang: Lang }) {
 export function AcademyWorkspace({
   identity,
   initialContext,
+  initialSection,
 }: {
   identity: AcademyIdentity;
   initialContext: AcademyContext | null;
+  initialSection?:'library';
 }) {
   const [menuQuery, setMenuQuery] = useState("");
   const [ready, setReady] = useState(false);
@@ -166,7 +168,7 @@ export function AcademyWorkspace({
     setReady(true);
   }, []);
   const { lang, setLang, dark, setDark } = usePreferences(),
-    [tab, setTab] = useState<Tab>(identity.role === "SUPER_ADMIN" ? "administration" : "overview"),
+    [tab, setTab] = useState<Tab>(identity.role === "SUPER_ADMIN" ? initialSection==='library'?"library":"administration" : "overview"),
     [collapsed, setCollapsed] = useState(false),
     [mobile, setMobile] = useState(false),
     [context, setContext] = useState(initialContext),
@@ -260,7 +262,7 @@ export function AcademyWorkspace({
       label: L("Emploi du temps", "Timetable"),
       icon: CalendarDays,
     },
-    { id: "library", label: L("Bibliothèque", "Library"), icon: LibraryBig },
+    { id: "library", label: identity.role==='SUPER_ADMIN'?L("Gérer la bibliothèque", "Manage library"):L("Bibliothèque", "Library"), icon: LibraryBig },
     { id: "settings", label: L("Préférences", "Preferences"), icon: Settings2 },
   ];
   const nexusPath = (part: string) =>
@@ -1416,12 +1418,12 @@ export function AcademySignIn() {
     [show, setShow] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(false),
-    [requestedWorkspace,setRequestedWorkspace]=useState('');
+    [requestedWorkspace,setRequestedWorkspace]=useState(''),[requestedSection,setRequestedSection]=useState('');
   const L = (fr: string, en: string) => text(fr, en, lang);
   useEffect(() => {
     const query=new URLSearchParams(location.search);
     setError(query.has('error'));const selected=query.get('workspace')||'';
-    setRequestedWorkspace(['teacher','principal','senior','superadmin','student'].includes(selected)?selected:'');
+    setRequestedWorkspace(['teacher','principal','senior','superadmin','student'].includes(selected)?selected:'');setRequestedSection(query.get('section')==='library'?'library':'');
     if(['fr','en'].includes(query.get('lang')||''))setLang(query.get('lang') as Lang);
     if(['light','dark'].includes(query.get('theme')||''))setDark(query.get('theme')==='dark');
   }, []);
@@ -1478,20 +1480,21 @@ export function AcademySignIn() {
           method="post"
           onSubmit={() => setBusy(true)}
         >
-          <input type="hidden" name="workspace" value={requestedWorkspace}/>
+          <input type="hidden" name="workspace" value={requestedWorkspace}/><input type="hidden" name="section" value={requestedSection}/>
           <span className="ac-course-glyph">
             <ShieldCheck size={26} />
           </span>
           <p className="ac-eyebrow">
             {L("ACCÈS INSTITUTIONNEL", "INSTITUTIONAL ACCESS")}
           </p>
-          <h2>{L("Heureux de vous revoir.", "Welcome back.")}</h2>
+          <h2>{requestedWorkspace==='superadmin'?L("Superadministration Academy", "Academy superadministration"):L("Heureux de vous revoir.", "Welcome back.")}</h2>
           <p>
             {L(
-              "Utilisez votre identité Orbit et votre mot de passe Academy.",
-              "Use your Orbit identity and Academy password.",
+              requestedWorkspace==='superadmin'?"Utilisez votre e-mail SuperAdmin et votre mot de passe actuel de Nexus AI.":"Utilisez votre identité Orbit et votre mot de passe Academy.",
+              requestedWorkspace==='superadmin'?"Use your SuperAdmin email and current Nexus AI password.":"Use your Orbit identity and Academy password.",
             )}
           </p>
+          <button type="button" className="ac-button ac-quiet" onClick={()=>setRequestedWorkspace(requestedWorkspace==='superadmin'?'':'superadmin')}>{requestedWorkspace==='superadmin'?L('Autre compte Academy','Other Academy account'):L('Superadministration · Compte Nexus','Superadministration · Nexus account')}</button>
           {error && (
             <div role="alert" className="ac-alert">
               {L(
