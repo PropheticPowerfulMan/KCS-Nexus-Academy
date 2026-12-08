@@ -36,10 +36,12 @@ import type {
   PlannerContext,
   PlannerPlan,
 } from "@/lib/academy-auth";
+import { AcademyAdministration } from "./academy-administration";
 import { AcademyLibrary } from "./academy-library";
 import { NexusReturnLink } from "./nexus-return-link";
 type Lang = "en" | "fr";
 type Tab =
+  | "administration"
   | "overview"
   | "courses"
   | "assignments"
@@ -164,7 +166,7 @@ export function AcademyWorkspace({
     setReady(true);
   }, []);
   const { lang, setLang, dark, setDark } = usePreferences(),
-    [tab, setTab] = useState<Tab>("overview"),
+    [tab, setTab] = useState<Tab>(identity.role === "SUPER_ADMIN" ? "administration" : "overview"),
     [collapsed, setCollapsed] = useState(false),
     [mobile, setMobile] = useState(false),
     [context, setContext] = useState(initialContext),
@@ -232,6 +234,7 @@ export function AcademyWorkspace({
         ),
     );
   const nav = [
+    ...(identity.role === "SUPER_ADMIN" ? [{id:"administration",label:L("Superadministration","Superadministration"),icon:ShieldCheck}] : []),
     {
       id: "overview",
       label: L("Vue d’ensemble", "Overview"),
@@ -427,7 +430,9 @@ export function AcademyWorkspace({
           <span>
             {student
               ? L("Espace élève", "Student workspace")
-              : admin
+              : identity.role === "SUPER_ADMIN"
+                ? L("Superadministration", "Superadministration")
+                : admin
                 ? L("Direction académique", "Academic leadership")
                 : L("Espace enseignant", "Teacher workspace")}
           </span>
@@ -1232,6 +1237,7 @@ export function AcademyWorkspace({
               </p>
             </section>
           )}
+          {tab === "administration" && identity.role === "SUPER_ADMIN" && <AcademyAdministration lang={lang} onLibrary={()=>setTab("library")}/>}
           {tab === "library" && <AcademyLibrary lang={lang} />}
           {tab === "settings" && (
             <section className="ac-panel ac-preferences">
