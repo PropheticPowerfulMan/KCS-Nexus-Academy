@@ -8,7 +8,7 @@ async function proxy(request:NextRequest,context:{params:Promise<{path?:string[]
   const token=(await cookies()).get(ACADEMY_COOKIE)?.value;
   if(!token||!await validateAcademySession(token))return NextResponse.json({error:'session'},{status:401,headers:noStore});
   const {path=[]}=await context.params,method=request.method;
-  if(path.length>2||path[0]&&!/^(pedagogy-book:[0-9a-f-]{36}|reference:[a-z0-9.-]+)$/.test(path[0])||path[1]&&path[1]!=='file')return NextResponse.json({error:'path'},{status:400,headers:noStore});
+  if(path.length>2||path[0]&&!/^(pedagogy-book:[0-9a-f-]{36}|reference:[a-z0-9.-]+|activity)$/.test(path[0])||path[1]&&path[1]!=='file')return NextResponse.json({error:'path'},{status:400,headers:noStore});
   if(method!=='GET'&&request.headers.get('origin')!==new URL(process.env.ACADEMY_PUBLIC_URL||request.url).origin)return NextResponse.json({error:'origin'},{status:403,headers:noStore});
   const base=process.env.NEXUS_API_URL,key=process.env.ACADEMY_INTEGRATION_KEY;if(!base||!key)throw new Error('configuration');
   if(method==='POST'&&Number(request.headers.get('content-length')||0)>16*1024*1024)return NextResponse.json({error:'size'},{status:413,headers:noStore});
