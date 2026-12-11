@@ -1,4 +1,5 @@
 "use client";
+import ManualButton from './ManualButton';
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowDownToLine,
@@ -47,6 +48,7 @@ type Tab =
   | "assignments"
   | "planner"
   | "calendar"
+  | "heritage"
   | "library"
   | "settings";
 const nexus = "https://kinshasachristianschool.org",
@@ -263,6 +265,7 @@ export function AcademyWorkspace({
       icon: CalendarDays,
     },
     { id: "library", label: identity.role==='SUPER_ADMIN'?L("Gérer la bibliothèque", "Manage library"):L("Bibliothèque", "Library"), icon: LibraryBig },
+    {id:"heritage",label:L("Patrimoine documentaire KCS","KCS documentary heritage"),icon:LibraryBig},
     { id: "settings", label: L("Préférences", "Preferences"), icon: Settings2 },
   ];
   const nexusPath = (part: string) =>
@@ -465,7 +468,7 @@ export function AcademyWorkspace({
             </button>
           ))}
         </nav>
-        <div className="ac-sidebar-bottom">
+        <div className="ac-sidebar-bottom"><ManualButton app="academy" role={identity.nexusWorkspace||identity.role.toLowerCase()} language={lang}/>
           <NexusReturnLink language={lang} role={identity.role} returnPath={identity.nexusReturnPath} />
           <button
             className="ac-collapse"
@@ -1240,7 +1243,7 @@ export function AcademyWorkspace({
             </section>
           )}
           {tab === "administration" && identity.role === "SUPER_ADMIN" && <AcademyAdministration lang={lang} onLibrary={()=>setTab("library")}/>}
-          {tab === "library" && <AcademyLibrary lang={lang} />}
+          {(tab === "library"||tab === "heritage") && <AcademyLibrary lang={lang} initialCollection={tab==='heritage'?'heritage':'library'} />}
           {tab === "settings" && (
             <section className="ac-panel ac-preferences">
               <h2>{L("Votre espace personnel", "Your personal workspace")}</h2>
