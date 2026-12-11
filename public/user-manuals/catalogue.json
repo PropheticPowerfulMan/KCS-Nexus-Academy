@@ -8,7 +8,8 @@
     "file": "documents/academy-superadmin-en-8fdafa89ada4.pdf",
     "downloadName": "KCS-academy-superadmin-Manual-EN.pdf",
     "sha256": "8fdafa89ada4e6f1b262027b750c540c50e46297134f8221b7f9412a4e303938",
-    "pages": 11
+    "pages": 11,
+    "cover": "covers/8fdafa89ada4e6f1.webp"
   },
   {
     "app": "academy",
@@ -19,7 +20,8 @@
     "file": "documents/academy-superadmin-fr-17b5255b62c5.pdf",
     "downloadName": "KCS-academy-superadmin-Manual-FR.pdf",
     "sha256": "17b5255b62c5238c7b05ec7bf405667c885f3b8fd2893ce8f3bcc9fe4a9980b0",
-    "pages": 11
+    "pages": 11,
+    "cover": "covers/17b5255b62c5238c.webp"
   },
   {
     "app": "academy",
@@ -30,7 +32,8 @@
     "file": "documents/academy-super_admin-en-73313494c8cb.pdf",
     "downloadName": "KCS-academy-super_admin-Manual-EN.pdf",
     "sha256": "73313494c8cb477b5bfadcd1b42a12a9cc62ac5769463a379f55e39bd8e48942",
-    "pages": 11
+    "pages": 11,
+    "cover": "covers/73313494c8cb477b.webp"
   },
   {
     "app": "academy",
@@ -41,7 +44,8 @@
     "file": "documents/academy-super_admin-fr-966987f6ac9f.pdf",
     "downloadName": "KCS-academy-super_admin-Manual-FR.pdf",
     "sha256": "966987f6ac9f03f2d445a316aab75cab2a287151602e4f1e99758234336ec5fb",
-    "pages": 11
+    "pages": 11,
+    "cover": "covers/966987f6ac9f03f2.webp"
   },
   {
     "app": "academy",
@@ -52,7 +56,8 @@
     "file": "documents/academy-admin-en-63d9736a8718.pdf",
     "downloadName": "KCS-academy-admin-Manual-EN.pdf",
     "sha256": "63d9736a871839a6adce8d676ec284fcc91131fd2dbfdbbb90fe1dc4ef9b32d3",
-    "pages": 11
+    "pages": 11,
+    "cover": "covers/63d9736a871839a6.webp"
   },
   {
     "app": "academy",
@@ -63,7 +68,8 @@
     "file": "documents/academy-admin-fr-4171029fc9d1.pdf",
     "downloadName": "KCS-academy-admin-Manual-FR.pdf",
     "sha256": "4171029fc9d104416e041ff30a933c7a1f2d5f6146c986ccea236a5b031a21b7",
-    "pages": 11
+    "pages": 11,
+    "cover": "covers/4171029fc9d10441.webp"
   },
   {
     "app": "academy",
@@ -74,7 +80,8 @@
     "file": "documents/academy-principal-en-82de3b5d89cc.pdf",
     "downloadName": "KCS-academy-principal-Manual-EN.pdf",
     "sha256": "82de3b5d89cc2077a4625424149e70545a2c97c936102ec24951b60eb42ee64d",
-    "pages": 10
+    "pages": 10,
+    "cover": "covers/82de3b5d89cc2077.webp"
   },
   {
     "app": "academy",
@@ -85,7 +92,8 @@
     "file": "documents/academy-principal-fr-ba06b0385288.pdf",
     "downloadName": "KCS-academy-principal-Manual-FR.pdf",
     "sha256": "ba06b03852888eb52a9ca06ce5ac4d6785713672055ed896dbd8de312dba4bc8",
-    "pages": 10
+    "pages": 10,
+    "cover": "covers/ba06b03852888eb5.webp"
   },
   {
     "app": "academy",
@@ -96,7 +104,8 @@
     "file": "documents/academy-senior-en-b2dd8a1df5fd.pdf",
     "downloadName": "KCS-academy-senior-Manual-EN.pdf",
     "sha256": "b2dd8a1df5fd57e18f433f312470d59dd5e250d8eb86e1a59e5427ccebcede9f",
-    "pages": 11
+    "pages": 11,
+    "cover": "covers/b2dd8a1df5fd57e1.webp"
   },
   {
     "app": "academy",
@@ -107,7 +116,8 @@
     "file": "documents/academy-senior-fr-86d52fbd49b5.pdf",
     "downloadName": "KCS-academy-senior-Manual-FR.pdf",
     "sha256": "86d52fbd49b5c1abe1cb475e22e1453928bd509a5f61fb952a4ce737e0ebb137",
-    "pages": 11
+    "pages": 11,
+    "cover": "covers/86d52fbd49b5c1ab.webp"
   },
   {
     "app": "academy",
@@ -118,7 +128,8 @@
     "file": "documents/academy-teacher-en-0c33065e99b2.pdf",
     "downloadName": "KCS-academy-teacher-Manual-EN.pdf",
     "sha256": "0c33065e99b28a4971e74e03005bc14bd5bd73de8054b687b3b290a669b95874",
-    "pages": 10
+    "pages": 10,
+    "cover": "covers/0c33065e99b28a49.webp"
   },
   {
     "app": "academy",
@@ -129,7 +140,8 @@
     "file": "documents/academy-teacher-fr-cde61398d6dd.pdf",
     "downloadName": "KCS-academy-teacher-Manual-FR.pdf",
     "sha256": "cde61398d6dd9a913d52faf36b84a0771f6115142fbf868171f1a3cab82b86a2",
-    "pages": 10
+    "pages": 10,
+    "cover": "covers/cde61398d6dd9a91.webp"
   },
   {
     "app": "academy",
@@ -140,7 +152,8 @@
     "file": "documents/academy-student-en-0221d7c0e2eb.pdf",
     "downloadName": "KCS-academy-student-Manual-EN.pdf",
     "sha256": "0221d7c0e2ebc2976ec03c3e2e6736bdaec155e57c6ace4f9e1af219d9d50643",
-    "pages": 10
+    "pages": 10,
+    "cover": "covers/0221d7c0e2ebc297.webp"
   },
   {
     "app": "academy",
@@ -151,6 +164,7 @@
     "file": "documents/academy-student-fr-172c837c8db3.pdf",
     "downloadName": "KCS-academy-student-Manual-FR.pdf",
     "sha256": "172c837c8db33ed1dab2ed8bd164bcc57c05a1e6117239043d920a387d792c5e",
-    "pages": 10
+    "pages": 10,
+    "cover": "covers/172c837c8db33ed1.webp"
   }
 ]
