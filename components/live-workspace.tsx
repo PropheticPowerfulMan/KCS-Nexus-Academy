@@ -1421,9 +1421,11 @@ export function AcademySignIn() {
     [show, setShow] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(false),
+    [nexusTicket,setNexusTicket]=useState(''),
     [requestedWorkspace,setRequestedWorkspace]=useState(''),[requestedSection,setRequestedSection]=useState('');
   const L = (fr: string, en: string) => text(fr, en, lang);
   useEffect(() => {
+    const fragment=new URLSearchParams(location.hash.slice(1)),ticket=fragment.get('nexusTicket')||'';if(/^[A-Za-z0-9_-]{32,256}$/.test(ticket)){setNexusTicket(ticket);history.replaceState(null,'',location.pathname+location.search)}
     const query=new URLSearchParams(location.search);
     setError(query.has('error'));const selected=query.get('workspace')||'';
     setRequestedWorkspace(['teacher','principal','senior','superadmin','student'].includes(selected)?selected:'');setRequestedSection(query.get('section')==='library'?'library':'');
@@ -1497,6 +1499,7 @@ export function AcademySignIn() {
               requestedWorkspace==='superadmin'?"Use your SuperAdmin email and current Nexus AI password.":"Use your Orbit identity and Academy password.",
             )}
           </p>
+          {nexusTicket&&<section className="ac-nexus-handoff" aria-label={L('Connexion depuis Nexus','Sign in from Nexus')}><strong>{L('Votre session Nexus est déjà ouverte.','Your Nexus session is already open.')}</strong><p>{L('Continuez avec le compte et le rôle sélectionnés dans Nexus. Aucun mot de passe d’une autre application n’est modifié.','Continue with the account and role selected in Nexus. No other application password is changed.')}</p><a className="ac-button" href={'/api/auth/callback?issuer=nexus&ticket='+encodeURIComponent(nexusTicket)+(requestedSection==='library'?'&section=library':'')}>{L('Continuer avec ma session Nexus','Continue with my Nexus session')} ↗</a><small>{L('Vous pouvez aussi utiliser vos identifiants Academy dans le formulaire ci-dessous.','You can also use your Academy credentials in the form below.')}</small></section>}
           <button type="button" className="ac-button ac-quiet" onClick={()=>setRequestedWorkspace(requestedWorkspace==='superadmin'?'':'superadmin')}>{requestedWorkspace==='superadmin'?L('Autre compte Academy','Other Academy account'):L('Superadministration · Compte Nexus','Superadministration · Nexus account')}</button>
           {error && (
             <div role="alert" className="ac-alert">
