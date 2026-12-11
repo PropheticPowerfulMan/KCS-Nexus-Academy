@@ -5,6 +5,7 @@ import "./schedule-legibility.css";
 import "./academy-workspace.css";
 import "./mobile-workspace.css";
 import "./live-academy.css";
+import "./academy-polish.css";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 

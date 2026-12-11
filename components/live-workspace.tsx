@@ -409,6 +409,7 @@ export function AcademyWorkspace({
   return (
     <div
       data-academy-ready={ready || undefined}
+      data-academy-section={tab}
       className={
         "ac-app" + (dark ? " ac-dark" : "") + (collapsed ? " ac-collapsed" : "")
       }
@@ -697,6 +698,9 @@ export function AcademyWorkspace({
                   <span>KN / A</span>
                 </div>
               </section>
+              <nav className="ac-launch-grid" aria-label={L("Accès rapides", "Quick access")}>
+                {nav.filter(n=>["courses","assignments","library","calendar"].includes(n.id)).map(n=><button key={n.id} onClick={()=>setTab(n.id as Tab)}><span className="ac-launch-icon"><n.icon size={21}/></span><span><b>{n.label}</b><small>{n.id==="courses"?L("Vos classes et leurs ressources","Your classes and resources"):n.id==="assignments"?L("Les travaux à suivre","Work to follow up"):n.id==="library"?L("Lire, découvrir, apprendre","Read, discover, learn"):L("Votre semaine en un regard","Your week at a glance")}</small></span><ArrowUpRight size={16}/></button>)}
+              </nav>
               <section className="ac-metrics">
                 {[
                   {
