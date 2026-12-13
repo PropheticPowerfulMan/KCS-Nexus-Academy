@@ -1,3 +1,4 @@
+import {sourceLoginFailure,launchAfterInstitutionalLogin} from '@/lib/institutional-login-policy';
 import { NextRequest, NextResponse } from "next/server";
 export const runtime = "nodejs";
 
@@ -35,14 +36,10 @@ export async function POST(request: NextRequest) {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ identifier, password, twoFactorCode: twoFactorCode || undefined, ...(mode === "academy" ? { application: "KCS_ACADEMY" } : {}) }),
     });
-    if (!login.ok) return fail(login.status === 428 ? "mfa" : login.status === 429 ? "rate" : login.status >= 500 ? "unavailable" : "credentials", login.status === 428 ? 428 : login.status === 429 ? 429 : login.status >= 500 ? 503 : 401);
+    if (!login.ok) {const problem=sourceLoginFailure(login.status);return fail(problem.error,problem.status)}
     const payload = await login.json() as { data?: { token?: string } };
     if (!payload.data?.token) return fail("session", 502);
-    const launch = await fetch(api + "/api/academy/launch", {
-      method: "POST", cache: "no-store", signal: AbortSignal.timeout(15000),
-      headers: { "content-type": "application/json", authorization: "Bearer " + payload.data.token, ...(workspace ? { "X-Nexus-Academic-Workspace": workspace } : {}) },
-      body: JSON.stringify({ entryMode: "login" }),
-    });
+    const launch = await launchAfterInstitutionalLogin(api,payload.data.token,workspace);
     if (!launch.ok) return fail(launch.status === 403 ? "access" : "unavailable", launch.status === 403 ? 403 : 503);
     const handoff = await launch.json() as { data?: { url?: string } };
     if (!handoff.data?.url) return fail("launch", 502);
