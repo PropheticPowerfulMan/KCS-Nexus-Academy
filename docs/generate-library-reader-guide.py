@@ -81,3 +81,17 @@ for lang,d in content.items():
  for title,body in d['permissions']:y=section(c,title,body,y)
  c.showPage();c.save()
 print(json.dumps({'guideLanguages':['en','fr'],'pagesEach':4,'officialLogo':True,'actual4kScreenshots':True}))
+
+# Bind each reader edition to the generated PDF, never to a copied guide fingerprint.
+import hashlib
+catalogue_path=root/'public/user-manuals/catalogue.json'
+entries=json.loads(catalogue_path.read_text())
+labels={'parent':('Parent · Library reader','Parent · Lecture de la bibliothèque'),'staff':('Staff · Library reader','Personnel · Lecture de la bibliothèque'),'media':('Media · Library reader','Media · Lecture de la bibliothèque'),'discipline':('Discipline · Library reader','Discipline · Lecture de la bibliothèque')}
+template=next(x for x in entries if x['app']=='academy' and x['language']=='en')
+for role,names in labels.items():
+ for i,lang in enumerate(['en','fr']):
+  guide=out/('academy-library-reader-'+lang+'.pdf')
+  item={**template,'role':role,'language':lang,'roleLabel':names[i],'edition':'2026.12 / 13-12-2026','file':'documents/'+guide.name,'sha256':hashlib.sha256(guide.read_bytes()).hexdigest(),'pages':4,'cover':'covers/academy-library-reader-'+lang+'.jpg','downloadName':'KCS-Academy-Library-Guide-'+lang.upper()+'.pdf'}
+  entries=[x for x in entries if not(x['app']=='academy' and x['role']==role and x['language']==lang)]
+  entries.append(item)
+catalogue_path.write_text(json.dumps(entries,ensure_ascii=False))
