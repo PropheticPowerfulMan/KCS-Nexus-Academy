@@ -171,7 +171,7 @@ export function AcademyWorkspace({
     setReady(true);
   }, []);
   const { lang, setLang, dark, setDark } = usePreferences(),
-    [tab, setTab] = useState<Tab>(identity.role === "SUPER_ADMIN" ? initialSection==='library'?"library":"administration" : "overview"),
+    [tab, setTab] = useState<Tab>(identity.role === "SUPER_ADMIN" ? initialSection==='library'?"library":"administration" : ["PARENT","STAFF","MEDIA","DISCIPLINE"].includes(identity.role)?"library":"overview"),
     [collapsed, setCollapsed] = useState(false),
     [mobile, setMobile] = useState(false),
     [context, setContext] = useState(initialContext),
@@ -203,7 +203,8 @@ export function AcademyWorkspace({
       year: initialContext?.academicYear || "",
       semester: initialContext?.semester || 1,
     });
-  const student = identity.role === "STUDENT",
+  const reader = ["PARENT","STAFF","MEDIA","DISCIPLINE"].includes(identity.role),
+    student = identity.role === "STUDENT",
     admin = ["ADMIN", "SUPER_ADMIN"].includes(identity.role),
     L = (fr: string, en: string) => text(fr, en, lang);
   const courses = context?.courses || [],
@@ -238,7 +239,7 @@ export function AcademyWorkspace({
           normalize(query),
         ),
     );
-  const nav = [
+  const allNav = [
     ...(identity.role === "SUPER_ADMIN" ? [{id:"administration",label:L("Superadministration","Superadministration"),icon:ShieldCheck}] : []),
     {
       id: "overview",
@@ -269,6 +270,7 @@ export function AcademyWorkspace({
     {id:"heritage",label:L("Patrimoine documentaire KCS","KCS documentary heritage"),icon:LibraryBig},
     { id: "settings", label: L("Préférences", "Preferences"), icon: Settings2 },
   ];
+  const nav=reader?allNav.filter(n=>["overview","library","heritage","settings"].includes(n.id)):allNav;
   const nexusPath = (part: string) =>
     nexus +
     (admin
@@ -441,6 +443,7 @@ export function AcademyWorkspace({
                 ? L("Superadministration", "Superadministration")
                 : admin
                 ? L("Direction académique", "Academic leadership")
+                : reader ? identity.role==="PARENT"?L("Espace parent","Parent workspace"):identity.role==="MEDIA"?L("Espace Media","Media workspace"):identity.role==="DISCIPLINE"?L("Direction de discipline","Discipline leadership"):L("Espace personnel administratif","Staff workspace")
                 : L("Espace enseignant", "Teacher workspace")}
           </span>
         </div>
@@ -663,7 +666,8 @@ export function AcademyWorkspace({
               )}
             </div>
           )}
-          {tab === "overview" && (
+          {tab === "overview" && reader && <section className="ac-panel"><span className="ac-pill"><LibraryBig size={16}/> KCS Nexus Academy</span><h2>{L("Votre bibliothèque scolaire","Your school library")}</h2><p>{L("Retrouvez les livres et documents publiés par l’école. Vos habilitations sont reconnues à partir de votre identité institutionnelle ; les dossiers pédagogiques privés restent réservés aux personnes autorisées.","Read the books and documents published by the school. Your institutional identity determines your permissions; private teaching records remain limited to authorised people.")}</p><button className="ac-button" onClick={()=>setTab("library")}><BookOpen size={17}/>{L("Explorer la bibliothèque","Explore the library")}</button></section>}
+          {tab === "overview" && !reader && (
             <>
               <section className="ac-hero">
                 <div>
@@ -1425,7 +1429,7 @@ export function AcademySignIn() {
   const { lang, setLang, dark, setDark } = usePreferences();
   const [show, setShow] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState("");
   const [nexusTicket, setNexusTicket] = useState(""), [requestedWorkspace, setRequestedWorkspace] = useState(""), [requestedSection, setRequestedSection] = useState("");
-  const [mode, setMode] = useState("institutional");
+
   const lock = useRef(false);
   const L = (fr: string, en: string) => text(fr, en, lang);
   useEffect(() => {
@@ -1433,9 +1437,8 @@ export function AcademySignIn() {
     if (/^[A-Za-z0-9_-]{32,256}$/.test(ticket)) { setNexusTicket(ticket); history.replaceState(null, "", location.pathname + location.search); }
     const query = new URLSearchParams(location.search), selected = query.get("workspace") || "";
     setError(query.get("error") || "");
-    setRequestedWorkspace(["teacher", "principal", "senior", "superadmin", "student"].includes(selected) ? selected : "");
+    setRequestedWorkspace(["teacher", "principal", "senior", "superadmin", "student", "parent", "staff", "media", "discipline"].includes(selected) ? selected : "");
     setRequestedSection(query.get("section") === "library" ? "library" : "");
-    if (query.get("credentialMode") === "academy") setMode("academy");
     if (["fr", "en"].includes(query.get("lang") || "")) setLang(query.get("lang") as Lang);
     if (["light", "dark"].includes(query.get("theme") || "")) setDark(query.get("theme") === "dark");
   }, []);
@@ -1443,7 +1446,7 @@ export function AcademySignIn() {
     locked: L("Ce compte est temporairement verrouillé. Patientez avant de réessayer ou contactez l’école.", "This account is temporarily locked. Please wait before retrying or contact the school."),
     identity: L("L’identité institutionnelle nécessite une vérification par l’administration. Aucun mot de passe n’a été modifié.", "The institutional identity needs an administration review. No password was changed."),
     session: L("Le lien de connexion a expiré. Connectez-vous ci-dessous avec vos identifiants Nexus ou ouvrez un nouveau lien depuis Nexus.", "The sign-in link has expired. Sign in below with your Nexus credentials or open a fresh link from Nexus."),
-    credentials: L("Identifiant ou mot de passe incorrect pour le mode choisi. Vos champs sont conservés.", "Incorrect identifier or password for the selected sign-in method. Your entries have been kept."),
+    credentials: L("Identifiant ou mot de passe incorrect. Vos champs sont conservés.", "Incorrect identifier or password. Your entries have been kept."),
     mfa: L("Saisissez votre code de sécurité à six chiffres ci-dessous.", "Enter your six-digit security code below."),
     rate: L("Trop de tentatives. Patientez quelques instants avant de réessayer.", "Too many attempts. Please wait a moment before trying again."),
     access: L("Ce compte ne dispose pas de l’espace demandé. Revenez dans Nexus pour sélectionner un rôle autorisé.", "This account cannot access the requested workspace. Return to Nexus to select an authorized role."),
@@ -1467,16 +1470,15 @@ export function AcademySignIn() {
     <section className="ac-login-layout">
       <div className="ac-login-story"><span className="ac-pill"><BookOpen size={14}/> KINSHASA CHRISTIAN SCHOOL</span><h1>{L("Le savoir ouvre tous les horizons.", "Knowledge opens every horizon.")}</h1><p>{L("Votre bibliothèque, vos cours et vos ressources pédagogiques, dans un même espace.", "Your library, courses and learning resources, together in one place.")}</p><div className="ac-learning-art" aria-hidden="true"><div className="ac-art-orbit"/><div className="ac-art-book"><BookOpen strokeWidth={1.2}/></div><span>ACADEMY</span><small>{L("LIRE · APPRENDRE · GRANDIR", "READ · LEARN · GROW")}</small></div><div className="ac-login-trust"><ShieldCheck size={18}/><span>{L("Votre identité KCS. Votre espace personnel.", "Your KCS identity. Your personal space.")}</span></div></div>
       <form className="ac-login-form" action="/api/auth/institutional-login" method="post" onSubmit={submit} aria-busy={busy}>
-        <input type="hidden" name="workspace" value={requestedWorkspace}/><input type="hidden" name="section" value={requestedSection}/><input type="hidden" name="credentialMode" value={mode}/>
-        <span className="ac-login-emblem"><ShieldCheck size={25}/></span><p className="ac-eyebrow">{L("VOTRE ESPACE DE SAVOIR", "YOUR LEARNING SPACE")}</p><h2>{L("Heureux de vous revoir.", "Welcome back.")}</h2><p>{mode === "institutional" ? L("Connectez-vous avec les mêmes identifiants que dans Nexus AI.", "Sign in with the same credentials you use in Nexus AI.") : L("Utilisez le mot de passe que vous avez défini uniquement pour Academy.", "Use the password you set specifically for Academy.")}</p>
+        <input type="hidden" name="workspace" value={requestedWorkspace}/><input type="hidden" name="section" value={requestedSection}/><input type="hidden" name="credentialMode" value="institutional"/>
+        <span className="ac-login-emblem"><ShieldCheck size={25}/></span><p className="ac-eyebrow">{L("VOTRE ESPACE DE SAVOIR", "YOUR LEARNING SPACE")}</p><h2>{L("Heureux de vous revoir.", "Welcome back.")}</h2><p>{L("Connectez-vous avec vos identifiants KCS. Votre espace sera reconnu automatiquement.", "Sign in with your KCS credentials. Your workspace is recognised automatically.")}</p>
         {nexusTicket && <section className="ac-nexus-handoff"><strong>{L("Votre session Nexus est prête.", "Your Nexus session is ready.")}</strong><p>{L("Continuez avec le compte et le rôle sélectionnés dans Nexus.", "Continue with the account and role selected in Nexus.")}</p><a className="ac-button" href={"/api/auth/callback?issuer=nexus&ticket=" + encodeURIComponent(nexusTicket) + (requestedSection === "library" ? "&section=library" : "")}>{L("Continuer avec ma session Nexus", "Continue with my Nexus session")}<ArrowUpRight size={16}/></a></section>}
-        <div className="ac-login-methods" role="group" aria-label={L("Mode de connexion", "Sign-in method")}>{[["institutional", L("Compte Nexus AI", "Nexus AI account")], ["academy", L("Mot de passe Academy", "Academy password")]].map(([value, label]) => <button key={value} type="button" aria-pressed={mode === value} disabled={busy} onClick={() => { setMode(value); setError(""); }}>{label}</button>)}</div>
         {error && <div role="alert" className="ac-alert">{errors[error] || L("Le service est temporairement indisponible. Réessayez ; vos champs sont conservés.", "The service is temporarily unavailable. Please retry; your entries have been kept.")}</div>}
         <label htmlFor="academy-identifier">{L("E-mail ou code d’accès KCS", "KCS email or access code")}<div className="ac-field"><Mail size={18}/><input id="academy-identifier" name="identifier" autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={254} required placeholder={L("Saisissez votre identifiant", "Enter your identifier")}/></div></label>
-        <label htmlFor="academy-password">{mode === "institutional" ? L("Mot de passe Nexus AI", "Nexus AI password") : L("Mot de passe Academy", "Academy password")}<div className="ac-field"><LockKeyhole size={18}/><input id="academy-password" name="password" type={show ? "text" : "password"} autoComplete="current-password" maxLength={256} required placeholder={L("Saisissez votre mot de passe", "Enter your password")}/><button className="ac-password-eye" type="button" aria-pressed={show} aria-label={show ? L("Masquer le mot de passe", "Hide password") : L("Afficher le mot de passe", "Show password")} onClick={() => setShow(!show)}>{show ? <EyeOff size={19}/> : <Eye size={19}/>}</button></div></label>
+        <label htmlFor="academy-password">{L("Mot de passe", "Password")}<div className="ac-field"><LockKeyhole size={18}/><input id="academy-password" name="password" type={show ? "text" : "password"} autoComplete="current-password" maxLength={256} required placeholder={L("Saisissez votre mot de passe", "Enter your password")}/><button className="ac-password-eye" type="button" aria-pressed={show} aria-label={show ? L("Masquer le mot de passe", "Hide password") : L("Afficher le mot de passe", "Show password")} onClick={() => setShow(!show)}>{show ? <EyeOff size={19}/> : <Eye size={19}/>}</button></div></label>
         <details open={error === "mfa" || undefined}><summary>{L("Code de sécurité (si activé)", "Security code (if enabled)")}</summary><label className="ac-sr-only" htmlFor="academy-mfa">{L("Code à six chiffres", "Six-digit code")}</label><input id="academy-mfa" name="twoFactorCode" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" placeholder="000000"/></details>
         <button className="ac-button ac-login-submit" type="submit" disabled={busy}>{busy ? <LoaderCircle className="ac-spin" size={18}/> : <LockKeyhole size={18}/>}<span>{busy ? L("Vérification de votre accès…", "Verifying your access…") : L("Entrer dans Academy", "Enter Academy")}</span><ArrowUpRight size={18}/></button>
-        <a className="ac-recovery-link" href={nexus + (mode === "academy" ? "/application-access?app=KCS_ACADEMY" : "/forgot-password")}><LockKeyhole size={18}/><span><strong>{L("Besoin d’aide pour vous connecter ?", "Need help signing in?")}</strong><small>{L("Récupérer mon mot de passe", "Recover my password")}</small></span><ArrowUpRight size={16}/></a>
+        <a className="ac-recovery-link" href={nexus + "/forgot-password"}><LockKeyhole size={18}/><span><strong>{L("Besoin d’aide pour vous connecter ?", "Need help signing in?")}</strong><small>{L("Récupérer mon mot de passe", "Recover my password")}</small></span><ArrowUpRight size={16}/></a>
         <a className="ac-link" href={nexus + "/login"}><ArrowLeft size={15}/>{L("Retour à Nexus AI", "Back to Nexus AI")}</a>
       </form>
     </section><Install lang={lang}/>

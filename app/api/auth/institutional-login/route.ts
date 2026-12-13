@@ -2,8 +2,8 @@ import {sourceLoginFailure,launchAfterInstitutionalLogin} from '@/lib/institutio
 import { NextRequest, NextResponse } from "next/server";
 export const runtime = "nodejs";
 
-// Both entry points authenticate the same school identity. Their password stores
-// remain independent: the selected mode never tries or updates another store.
+// A single institutional login. Nexus verifies the credentials and current workspace;
+// no role selection or password-store guessing occurs in the browser.
 export async function POST(request: NextRequest) {
   const publicOrigin = new URL(process.env.ACADEMY_PUBLIC_URL || request.nextUrl.origin).origin;
   const json = request.headers.get("accept")?.includes("application/json");
@@ -24,17 +24,17 @@ export async function POST(request: NextRequest) {
     const identifier = String(form.get("identifier") || "").trim();
     const password = String(form.get("password") || "");
     const requested = String(form.get("workspace") || "");
-    workspace = ["teacher", "principal", "senior", "superadmin", "student"].includes(requested) ? requested : "";
+    workspace = ["teacher", "principal", "senior", "superadmin", "student", "parent", "staff", "media", "discipline"].includes(requested) ? requested : "";
     section = form.get("section") === "library" ? "library" : "";
-    mode = form.get("credentialMode") === "academy" ? "academy" : "institutional";
+    mode = "institutional";
     const twoFactorCode = String(form.get("twoFactorCode") || "").trim();
     if (!identifier || !password || identifier.length > 254 || password.length > 256 || (twoFactorCode && !/^\d{6}$/.test(twoFactorCode))) return fail("invalid", 400);
     const api = process.env.NEXUS_API_URL?.replace(/\/$/, "");
     if (!api) return fail("unavailable", 503);
-    const login = await fetch(api + (mode === "academy" ? "/api/auth/application/login" : "/api/auth/login"), {
+    const login = await fetch(api + "/api/auth/login", {
       method: "POST", cache: "no-store", signal: AbortSignal.timeout(20000),
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ identifier, password, twoFactorCode: twoFactorCode || undefined, ...(mode === "academy" ? { application: "KCS_ACADEMY" } : {}) }),
+      body: JSON.stringify({ identifier, password, twoFactorCode: twoFactorCode || undefined }),
     });
     if (!login.ok) {const problem=sourceLoginFailure(login.status);return fail(problem.error,problem.status)}
     const payload = await login.json() as { data?: { token?: string } };
