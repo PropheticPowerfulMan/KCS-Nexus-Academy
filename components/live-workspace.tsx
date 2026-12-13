@@ -1433,20 +1433,25 @@ export function AcademySignIn() {
   const lock = useRef(false);
   const L = (fr: string, en: string) => text(fr, en, lang);
   useEffect(() => {
-    const fragment = new URLSearchParams(location.hash.slice(1)), ticket = fragment.get("nexusTicket") || "";
-    if (/^[A-Za-z0-9_-]{32,256}$/.test(ticket)) { setNexusTicket(ticket); history.replaceState(null, "", location.pathname + location.search); }
-    const query = new URLSearchParams(location.search), selected = query.get("workspace") || "";
-    setError(query.get("error") || "");
-    setRequestedWorkspace(["teacher", "principal", "senior", "superadmin", "student", "parent", "staff", "media", "discipline"].includes(selected) ? selected : "");
-    setRequestedSection(query.get("section") === "library" ? "library" : "");
-    if (["fr", "en"].includes(query.get("lang") || "")) setLang(query.get("lang") as Lang);
-    if (["light", "dark"].includes(query.get("theme") || "")) setDark(query.get("theme") === "dark");
+    // An installed PWA can reuse this page with a fresh fragment without remounting React.
+    const readLaunch = () => {
+      const fragment = new URLSearchParams(location.hash.slice(1)), ticket = fragment.get("nexusTicket") || "";
+      if (/^[A-Za-z0-9_-]{32,256}$/.test(ticket)) { setNexusTicket(ticket); history.replaceState(null, "", location.pathname + location.search); }
+      const query = new URLSearchParams(location.search), selected = query.get("workspace") || "";
+      setError(query.get("error") || "");
+      setRequestedWorkspace(["teacher", "principal", "senior", "superadmin", "student", "parent", "staff", "media", "discipline"].includes(selected) ? selected : "");
+      setRequestedSection(query.get("section") === "library" ? "library" : "");
+      if (["fr", "en"].includes(query.get("lang") || "")) setLang(query.get("lang") as Lang);
+      if (["light", "dark"].includes(query.get("theme") || "")) setDark(query.get("theme") === "dark");
+    };
+    readLaunch();addEventListener("hashchange",readLaunch);addEventListener("pageshow",readLaunch);
+    return()=>{removeEventListener("hashchange",readLaunch);removeEventListener("pageshow",readLaunch)};
   }, []);
   const errors: Record<string, string> = {
     locked: L("Ce compte est temporairement verrouillé. Patientez avant de réessayer ou contactez l’école.", "This account is temporarily locked. Please wait before retrying or contact the school."),
     identity: L("L’identité institutionnelle nécessite une vérification par l’administration. Aucun mot de passe n’a été modifié.", "The institutional identity needs an administration review. No password was changed."),
     session: L("Le lien de connexion a expiré. Connectez-vous ci-dessous avec vos identifiants Nexus ou ouvrez un nouveau lien depuis Nexus.", "The sign-in link has expired. Sign in below with your Nexus credentials or open a fresh link from Nexus."),
-    credentials: L("Identifiant ou mot de passe incorrect. Vos champs sont conservés.", "Incorrect identifier or password. Your entries have been kept."),
+    credentials: L("Ces identifiants n’ont pas été acceptés par Nexus AI. Utilisez votre mot de passe Nexus actuel ou poursuivez avec votre session Nexus vérifiée ci-dessus. Vos champs sont conservés.", "These credentials were not accepted by Nexus AI. Use your current Nexus password or continue with your verified Nexus session above. Your entries have been kept."),
     mfa: L("Saisissez votre code de sécurité à six chiffres ci-dessous.", "Enter your six-digit security code below."),
     rate: L("Trop de tentatives. Patientez quelques instants avant de réessayer.", "Too many attempts. Please wait a moment before trying again."),
     access: L("Ce compte ne dispose pas de l’espace demandé. Revenez dans Nexus pour sélectionner un rôle autorisé.", "This account cannot access the requested workspace. Return to Nexus to select an authorized role."),
@@ -1478,7 +1483,7 @@ export function AcademySignIn() {
         <label htmlFor="academy-password">{L("Mot de passe", "Password")}<div className="ac-field"><LockKeyhole size={18}/><input id="academy-password" name="password" type={show ? "text" : "password"} autoComplete="current-password" maxLength={256} required placeholder={L("Saisissez votre mot de passe", "Enter your password")}/><button className="ac-password-eye" type="button" aria-pressed={show} aria-label={show ? L("Masquer le mot de passe", "Hide password") : L("Afficher le mot de passe", "Show password")} onClick={() => setShow(!show)}>{show ? <EyeOff size={19}/> : <Eye size={19}/>}</button></div></label>
         <details open={error === "mfa" || undefined}><summary>{L("Code de sécurité (si activé)", "Security code (if enabled)")}</summary><label className="ac-sr-only" htmlFor="academy-mfa">{L("Code à six chiffres", "Six-digit code")}</label><input id="academy-mfa" name="twoFactorCode" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" placeholder="000000"/></details>
         <button className="ac-button ac-login-submit" type="submit" disabled={busy}>{busy ? <LoaderCircle className="ac-spin" size={18}/> : <LockKeyhole size={18}/>}<span>{busy ? L("Vérification de votre accès…", "Verifying your access…") : L("Entrer dans Academy", "Enter Academy")}</span><ArrowUpRight size={18}/></button>
-        <a className="ac-recovery-link" href={nexus + "/forgot-password"}><LockKeyhole size={18}/><span><strong>{L("Besoin d’aide pour vous connecter ?", "Need help signing in?")}</strong><small>{L("Récupérer mon mot de passe", "Recover my password")}</small></span><ArrowUpRight size={16}/></a>
+        <a className="ac-recovery-link" href={nexus + "/login?recovery=1"}><LockKeyhole size={18}/><span><strong>{L("Besoin d’aide pour vous connecter ?", "Need help signing in?")}</strong><small>{L("Récupérer mon mot de passe", "Recover my password")}</small></span><ArrowUpRight size={16}/></a>
         <a className="ac-link" href={nexus + "/login"}><ArrowLeft size={15}/>{L("Retour à Nexus AI", "Back to Nexus AI")}</a>
       </form>
     </section><Install lang={lang}/>
