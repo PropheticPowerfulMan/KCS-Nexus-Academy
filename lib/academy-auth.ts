@@ -15,6 +15,10 @@ export type AcademyIdentity = {
   nexusReturnPath?: string;
 };
 export const ACADEMY_ROLES = new Set([
+  "PARENT",
+  "STAFF",
+  "MEDIA",
+  "DISCIPLINE",
   "STUDENT",
   "TEACHER",
   "ADMIN",
