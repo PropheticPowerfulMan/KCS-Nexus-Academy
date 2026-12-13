@@ -1440,6 +1440,9 @@ export function AcademySignIn() {
     if (["light", "dark"].includes(query.get("theme") || "")) setDark(query.get("theme") === "dark");
   }, []);
   const errors: Record<string, string> = {
+    locked: L("Ce compte est temporairement verrouillé. Patientez avant de réessayer ou contactez l’école.", "This account is temporarily locked. Please wait before retrying or contact the school."),
+    identity: L("L’identité institutionnelle nécessite une vérification par l’administration. Aucun mot de passe n’a été modifié.", "The institutional identity needs an administration review. No password was changed."),
+    session: L("Le lien de connexion a expiré. Connectez-vous ci-dessous avec vos identifiants Nexus ou ouvrez un nouveau lien depuis Nexus.", "The sign-in link has expired. Sign in below with your Nexus credentials or open a fresh link from Nexus."),
     credentials: L("Identifiant ou mot de passe incorrect pour le mode choisi. Vos champs sont conservés.", "Incorrect identifier or password for the selected sign-in method. Your entries have been kept."),
     mfa: L("Saisissez votre code de sécurité à six chiffres ci-dessous.", "Enter your six-digit security code below."),
     rate: L("Trop de tentatives. Patientez quelques instants avant de réessayer.", "Too many attempts. Please wait a moment before trying again."),

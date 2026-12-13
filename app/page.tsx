@@ -8,7 +8,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{section
   const token = (await cookies()).get(ACADEMY_COOKIE)?.value;
   if (!token) redirect("/login");
   const identity = await validateAcademySession(token);
-  if (!identity) redirect("/forbidden");
+  if (!identity) redirect("/login?error=session");
   const context = await getAcademyContext(identity);
   if (identity.role === "TEACHER") return <Dashboard serverAuthenticated identity={identity} context={context} />;
   const section=(await searchParams).section;
